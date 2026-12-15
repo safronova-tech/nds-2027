@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>НДС для общепита · 2027</title>
+<style>
+  :root { color-scheme: light; --ink:#192f3e; --muted:#4b606c; --blue:#cde7f5; --deep:#225674; --sand:#f3e7d4; --line:#d5dfe2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f7f2e9; color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1100px; margin:auto; padding:32px 20px; }
+  header { background:var(--blue); border-radius:24px; padding:clamp(22px,5vw,47px); }
+  header p { margin:0; }
+  .period { color:var(--deep); font-weight:700; font-size:.85rem; }
+  h1 { font-size:clamp(2rem,5vw,3.8rem); line-height:1.04; letter-spacing:-.05em; margin:9px 0 15px; }
+  h2 { font-size:1.22rem; margin:0 0 12px; }
+  form { margin-top:20px; }
+  .layout { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr); gap:18px; align-items:start; }
+  .panel { min-width:0; background:#fffdf9; border:1px solid #e6ddd0; border-radius:20px; padding:clamp(16px,3vw,26px); }
+  fieldset { border:0; padding:0; margin:0 0 16px; }
+  legend { margin-bottom:6px; font-size:.86rem; font-weight:700; }
+  .switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:var(--sand); padding:5px; border-radius:14px; }
+  .switch label { position:relative; cursor:pointer; }
+  .switch input { position:absolute; opacity:0; width:1px; }
+  .switch span { display:block; height:100%; padding:8px; text-align:center; font-weight:700; border-radius:10px; }
+  .switch input:checked + span { background:var(--deep); color:white; }
+  .switch input:focus-visible + span { outline:2px solid var(--deep); outline-offset:2px; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .full { grid-column:1/-1; }
+  .field-total { display:grid; align-content:start; gap:4px; padding:0 10px 8px; background:var(--sand); border-radius:10px; font-size:.86rem; font-weight:650; }
+  .field-total output { padding:9px 0; font-size:1rem; overflow-wrap:anywhere; }
+  .fields label { display:grid; align-content:start; gap:4px; font-size:.86rem; font-weight:650; }
+  .fields input { min-width:0; width:100%; font:inherit; font-size:1rem; border:1px solid #b8cbd3; border-radius:10px; background:white; color:var(--ink); padding:9px 10px; }
+  .fields input:focus { outline:2px solid #4d86a4; outline-offset:1px; }
+  .fields input[aria-invalid=true] { border-color:#a84133; }
+  .primary input { background:#e9f5fc; border-color:#70a5c1; }
+  button { margin-top:17px; padding:8px 13px; font:inherit; font-size:.85rem; cursor:pointer; color:var(--deep); background:white; border:1px solid #9db8c6; border-radius:9px; }
+  .verdict { background:var(--blue); border-radius:15px; padding:16px; margin-bottom:15px; }
+  .verdict strong { display:block; font-size:clamp(1.45rem,4vw,2.4rem); line-height:1.15; letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .verdict p { margin:5px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  th, td { padding:9px 6px; border-bottom:1px solid var(--line); }
+  thead th { background:var(--sand); }
+  th { text-align:left; }
+  tbody th { font-weight:500; }
+  td, thead th:nth-child(n+2) { text-align:right; }
+  td { font-variant-numeric:tabular-nums; }
+  tr:last-child { background:#ebf4f9; }
+  tr:last-child th, tr:last-child td { font-weight:700; }
+  [hidden] { display:none !important; }
+  @media(max-width:780px) { .layout { grid-template-columns:1fr; } }
+  @media(max-width:420px) { main { padding:14px 10px; } th,td { padding:7px 4px; font-size:.78rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="period">Общепит · 2027 · Вымышленный пример</p>
+    <h1>Платить НДС или повысить зарплаты?</h1>
+  </header>
+  <form id="calculator" autocomplete="off">
+    <div class="layout">
+      <section class="panel" aria-labelledby="inputs">
+        <h2 id="inputs">Исходные данные</h2>
+        <fieldset>
+          <legend>Что меняем</legend>
+          <div class="switch">
+            <label><input type="radio" name="mode" value="payroll" checked><span>ФОТ на человека</span></label>
+            <label><input type="radio" name="mode" value="vat"><span>Сумму НДС</span></label>
+          </div>
+        </fieldset>
+        <div class="fields" id="payrollFields">
+          <label>Месяцев в расчёте<input id="months" inputmode="numeric" value="12"></label>
+          <label>Сотрудников, чел.<input id="staff" inputmode="numeric" value="8"></label>
+          <label>Фактический ФОТ на человека в месяц, ₽<input id="actual" inputmode="decimal" value="60 000"></label>
+          <div class="field-total"><span>Всего ФОТ, ₽</span><output id="payrollTotal" for="actual staff months"></output></div>
+          <label class="full primary">Плановый ФОТ на человека в месяц, ₽<input id="target" inputmode="decimal" value="70 000"></label>
+          <label>Страховые взносы на прирост ФОТ, %<input id="insurance" inputmode="decimal" value="30,2"></label>
+          <div class="field-total"><span>Всего страховые взносы на прирост ФОТ, ₽</span><output id="insuranceTotal" for="actual target staff months insurance"></output></div>
+        </div>
+        <div class="fields" id="vatFields" hidden>
+          <label class="full">Выручка с НДС, ₽<input id="gross" inputmode="decimal" value="31 500 000"></label>
+          <label class="full">НДС 5%, ₽<input id="vat" inputmode="decimal" value="1 500 000"></label>
+        </div>
+        <button type="reset">Вернуть данные примера</button>
+      </section>
+      <section class="panel" aria-labelledby="results">
+        <h2 id="results">Сравнение за <span id="period">12 мес.</span></h2>
+        <div class="verdict" role="status" aria-atomic="true">
+          <strong id="headline"></strong>
+          <p id="verdict"></p>
+        </div>
+        <div id="breakdown">
+          <table>
+            <thead><tr><th scope="col">За период, ₽</th><th scope="col">Платить НДС</th><th scope="col">Льгота</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Выручка с НДС</th><td id="grossRevenue"></td><td>—</td></tr>
+              <tr><th scope="row">НДС</th><td id="vatDue"></td><td>0,00</td></tr>
+              <tr><th scope="row">Выручка без НДС</th><td id="net"></td><td id="exempt"></td></tr>
+              <tr><th scope="row">ФОТ за период</th><td id="actualPayroll"></td><td id="plannedPayroll"></td></tr>
+              <tr><th scope="row">Доплатить ФОТ</th><td>—</td><td id="payrollDifference"></td></tr>
+              <tr><th scope="row">Доплатить страховые взносы</th><td>—</td><td id="insuranceDifference"></td></tr>
+              <tr><th scope="row">Доплатить ФОТ и взносы</th><td>—</td><td id="totalDifference"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </form><p>Расчёт предполагает, что цены для клиентов сохраняются. Право на льготу нужно проверить отдельно.</p>
+  <noscript>Для пересчёта включите JavaScript в браузере.</noscript>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const form = byId('calculator');
+  const formatter = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const format = value => formatter.format(value / 100);
+  const rubles = value => format(value) + ' ₽';
+  const round = value => Math.round(value);
+
+  function read(id, minimum, maximum, integer = false) {
+    const field = byId(id);
+    const raw = field.value.replace(/\s/gu, '').replace(',', '.');
+    const value = Number(raw);
+    const pattern = integer ? /^\d+$/ : /^\d+(?:\.\d{0,2})?$/;
+    const valid = pattern.test(raw) && value >= minimum && value <= maximum;
+    field.setAttribute('aria-invalid', String(!valid));
+    return valid ? (integer ? value : round(value * 100)) : null;
+  }
+
+  let vatSource = 'gross';
+
+  function update() {
+    const byVat = form.elements.mode.value === 'vat';
+    byId('payrollFields').hidden = byVat;
+    byId('vatFields').hidden = !byVat;
+
+    const months = read('months', 1, 12, true);
+    const staff = read('staff', 1, 100000, true);
+    const actual = read('actual', 0, 1000000);
+    const target = read('target', 0, 1000000);
+    const insurance = read('insurance', 0, 100);
+    const payrollValid = ![months, staff, actual, target, insurance].includes(null);
+    const actualPayroll = actual * staff * months;
+    const plannedPayroll = target * staff * months;
+    const payrollDifference = plannedPayroll - actualPayroll;
+    const insuranceDifference = round(payrollDifference * (insurance / 10000));
+    byId('payrollTotal').value = [actual, staff, months].includes(null) ? '—' : format(actualPayroll);
+    byId('insuranceTotal').value = payrollValid ? format(insuranceDifference) : '—';
+
+    const sourceAmount = read(vatSource, 0, vatSource === 'gross' ? 1000000000000 : 47619047619.05);
+    const gross = vatSource === 'gross' ? sourceAmount : sourceAmount * 21;
+    const vat = vatSource === 'vat' ? sourceAmount : round(sourceAmount / 21);
+    const dependent = byId(vatSource === 'gross' ? 'vat' : 'gross');
+    dependent.value = sourceAmount === null ? '' : format(vatSource === 'gross' ? vat : gross);
+    dependent.setAttribute('aria-invalid', 'false');
+
+    const valid = payrollValid && sourceAmount !== null;
+    byId('period').textContent = months === null ? 'период' : months + ' мес.';
+    byId('breakdown').hidden = !valid;
+    if (!valid) {
+      byId('headline').textContent = 'Проверьте данные';
+      byId('verdict').textContent = 'Исправьте выделенные поля во вкладке «' +
+        (payrollValid ? 'Сумму НДС' : 'ФОТ на человека') + '».';
+      return;
+    }
+
+    const totalDifference = payrollDifference + insuranceDifference;
+    const amounts = {
+      grossRevenue: gross, vatDue: vat, net: gross - vat, exempt: gross,
+      actualPayroll, plannedPayroll, payrollDifference, insuranceDifference, totalDifference
+    };
+    for (const [id, value] of Object.entries(amounts)) byId(id).textContent = format(value);
+
+    const gap = vat - totalDifference;
+    byId('headline').textContent = gap === 0 ? 'Варианты равны' : rubles(Math.abs(gap));
+    byId('verdict').textContent = gap === 0 ? 'НДС равен разнице ФОТ и взносов.'
+      : gap > 0 ? 'На эту сумму выгоднее льгота по НДС.'
+      : 'На эту сумму выгоднее платить НДС.';
+  }
+
+  form.addEventListener('input', event => {
+    if (event.target.id === 'vat' || event.target.id === 'gross') vatSource = event.target.id;
+    update();
+  });
+  form.addEventListener('reset', () => {
+    vatSource = 'gross';
+    setTimeout(update, 0);
+  });
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+</script>
+</body>
+</html>
+
